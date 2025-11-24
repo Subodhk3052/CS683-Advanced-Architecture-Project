@@ -1,3 +1,4 @@
 \beamer@sectionintoc {1}{Implementation Details}{3}{0}{1}
 \beamer@sectionintoc {2}{Memory Usage Comparison}{17}{0}{2}
-\beamer@sectionintoc {3}{Contributions}{19}{0}{3}
+\beamer@sectionintoc {3}{Results}{19}{0}{3}
+\beamer@sectionintoc {4}{Contributions}{22}{0}{4}
