@@ -1,0 +1,237 @@
+\documentclass[Serif, 10pt, brown]{beamer}
+\usepackage{booktabs,xcolor}
+\usepackage{pifont}
+\newcommand*\CHECK{\ding{51}}
+\usepackage{array}
+\usepackage{subcaption}
+\newcolumntype{P}[1]{>{\centering\arraybackslash}p{#1}}
+
+\usepackage{setspace,mathtools,amssymb,multirow,array,amsmath,tikz}
+\usetikzlibrary{patterns,automata,positioning,decorations.pathreplacing,decorations}
+\usepackage{curves}
+\usepackage{caption}
+\usepackage{wasysym}
+\usepackage{epsfig,epstopdf,graphicx}
+
+\curvewarnfalse
+
+\newtheorem{proposition}{Proposition}
+\theoremstyle{example}
+\newtheorem{theoremh}{Theorem}
+\theoremstyle{plain}
+\renewcommand{\textfraction}{0.01}
+\renewcommand{\floatpagefraction}{0.99}
+\newcommand{\ul}{\underline}
+\newcounter{units}
+\setbeamercovered{dynamic}
+\logo{\includegraphics[width=0.5in,keepaspectratio]{images/iitb_logo.png}}
+
+\mode<presentation>{
+    \usetheme[right,currentsection,hideothersubsections]{UTD}
+    \useoutertheme{sidebar}
+    \useinnertheme[shadow]{rounded}
+    \usecolortheme{whale}
+    \usecolortheme{orchid}
+    \usefonttheme[onlymath]{serif}
+    \setbeamertemplate{footline}{\centerline{Slide \insertframenumber/\inserttotalframenumber}}
+}
+
+\usebeamercolor[fg]{author in sidebar}
+\title[{CS683 Project Checkpoint 1}]{\sc RL in Instruction and Data Prefetching}
+\author[\ul{Authors}]{{\textbf{Saksham Rathi, Kavya Gupta, Rishabh Raj Prakash}}}
+\institute[UTD]{\sc\small Team: Out of Order\\CS683 Project Checkpoint 1}
+\date[UCI]{Indian Institute of Technology Bombay \\ Autumn 2025-26}
+
+\begin{document}
+\frame{\titlepage}
+
+\begin{frame}{Contents}
+	\tableofcontents
+\end{frame}
+
+\section{Reinforcement Learning and its role in Prefetching}
+\begin{frame}{Reinforcement Learning and its role in Prefetching}
+    \begin{itemize}
+        \item RL is the algorithmic approach to learn how to take an action in a given situation to maximize a numerical reward signal. 
+        \item Why to use RL for prefetching?
+        \begin{itemize}
+            \item RL can dynamically trade off coverage vs. accuracy based on real-time system feedback.
+            \item No offline training required — the prefetcher adapts continuously to workload changes.
+            \item Much simpler and faster than large ML models (NNs, LSTMs, GNNs), enabling real hardware deployment.
+        \end{itemize}
+    \end{itemize}
+\begin{figure}[h]
+    \centering
+    \begin{minipage}{0.48\linewidth}
+        \centering
+        \includegraphics[width=\linewidth]{images/rl.png}
+        \caption{RL Agent–Environment Interaction Loop}
+        \label{fig:rl_loop}
+    \end{minipage}
+    \hfill
+    \begin{minipage}{0.48\linewidth}
+        \centering
+        \includegraphics[width=\linewidth]{images/rl_prefetcher.png}
+        \caption{RL-based Prefetcher Formulation}
+        \label{fig:rl_prefetcher}
+    \end{minipage}
+\end{figure}
+\end{frame}
+
+\section{Pythia}
+
+\begin{frame}{Pythia: Key Idea}
+\small
+\begin{itemize}
+    \item The \textbf{agent} (prefetcher) interacts with the \textbf{environment} (processor + memory subsystem).
+    \item \textbf{RL Formulation:}
+    \begin{itemize}
+        \item \textbf{State (S):} $k$-dimensional vector of program features (e.g., load-PC, cacheline delta, page number, history).
+        \item \textbf{Action (A):} Choose a prefetch offset $\Delta \in [-63, 63]$; $\Delta=0$ means no prefetch.
+        \item \textbf{Reward (R):} Encodes benefit or penalty based on system feedback.
+    \end{itemize}
+    \item \textbf{Reward Structure:}
+    \begin{itemize}
+        \item \textbf{$R_{AT}$:} Accurate \& timely prefetch (positive reward).
+        \item \textbf{$R_{AL}$:} Accurate but late prefetch (smaller reward).
+        \item \textbf{$R_{CL}$:} Cross-page prefetch (penalty).
+        \item \textbf{$R_{IN}^{L/H}$:} Inaccurate prefetch under low/high bandwidth (penalty).
+        \item \textbf{$R_{NP}^{L/H}$:} No-prefetch under low/high bandwidth (neutral or positive reward).
+    \end{itemize}
+\end{itemize}
+\end{frame}
+
+\begin{frame}{Pythia: Design}
+\begin{itemize}
+    \item \textbf{Q-Value Store (QVStore)} – stores Q-values for all observed state–action pairs.
+    \item  \textbf{Evaluation Queue (EQ)} – maintains a FIFO list of recently taken actions.
+    \item Each EQ entry stores the taken action, prefetch address, and a filled bit (indicating cache fill).
+    \item \textbf{Operational Flow:}
+    \begin{enumerate}
+        \item On a demand request, check EQ for the address.
+        \item If present, assign reward (\(R_{AT}\) or \(R_{AL}\)) depending on filled bit.
+        \item Extract state-vector (PC, address, cacheline delta, etc.).
+        \item Query QVStore for the action with the maximum Q-value.
+        \item Issue prefetch for the chosen action and insert entry in EQ.
+        \item When EQ entry is evicted, use stored reward to update QVStore.
+        \item On each prefetch fill, mark EQ entry as filled.
+    \end{enumerate}
+
+    \item \textbf{Key Features:}
+    \begin{itemize}
+        \item Rewards are dynamically assigned based on prefetch timeliness.
+        \item Uses a reinforcement learning loop for continuous adaptation.
+        \item Supports both timely and late prefetch classification.
+    \end{itemize}
+\end{itemize}
+\end{frame}
+
+\section{Micro-Armed Bandit Design}
+
+\begin{frame}{Motivation for Micro-Armed Bandit (MAB) Agents}
+\begin{itemize}
+    \item Explore MAB algorithms for microarchitectural decision problems:
+    \begin{itemize}
+        \item Data prefetching
+        \item Instruction fetching in SMT processors
+    \end{itemize}
+    \item \textbf{Temporal homogeneity in prefetching:}
+    \begin{itemize}
+        \item Most selected Pythia actions account for 75\% of total selections
+        \item MAB alone cannot distinguish environment states $\rightarrow$ coordinate conventional prefetchers
+    \end{itemize}
+    \item \textbf{SMT fetch PG policies:} Temporal stability + heterogeneity $\rightarrow$ ideal for MAB-based control
+\end{itemize}
+\end{frame}
+
+\begin{frame}{Micro-Armed Bandit Agent (Bandit)}
+\begin{itemize}
+    \item Lightweight hardware agent implementing MAB algorithms (DUCB)
+    \item Use cases:
+    \begin{itemize}
+        \item Data prefetching
+        \item SMT fetch PG policy selection
+        \item Extendable to other microarchitectural decisions
+    \end{itemize}
+    \item \textbf{Architecture:}
+    \begin{itemize}
+        \item Two tables: \texttt{nTable} (arm counts) \& \texttt{rTable} (rewards)
+        \item Arithmetic unit: computes next arm \& rewards
+        \item Control logic: interfaces with hardware units
+    \end{itemize}
+\end{itemize}
+\end{frame}
+
+\begin{frame}{Use Cases of Bandit Agent}
+\textbf{Prefetching:}
+\begin{itemize}
+    \item Controls lightweight prefetchers: NL, Stream, PC-based stride
+    \item Bandit arm = which prefetchers active + degree
+    \item Step duration = number of L2 demand accesses
+\end{itemize}
+
+\textbf{SMT Fetch PG Policy:}
+\begin{itemize}
+    \item Controls fetch priority \& gating policies
+    \item Runs on top of Hill Climbing (determines thresholds)
+    \item Step duration = number of Hill Climbing epochs
+\end{itemize}
+\end{frame}
+
+\begin{frame}{Storage \& Latency Considerations}
+\begin{itemize}
+    \item \textbf{Storage:} Linear with number of arms
+    \begin{itemize}
+        \item Max 11 arms $\rightarrow \  < 100B$
+        \item Tiny vs Pythia (24KB)
+    \end{itemize}
+    \item \textbf{Latency:} 
+    \begin{itemize}
+        \item Naive next-arm selection: $< 500$ cycles
+        \item Advanced background computation: ~50 cycles
+    \end{itemize}
+    \item \textbf{Conclusion:} Lightweight, fast, feasible for hardware deployment
+\end{itemize}
+\end{frame}
+
+\begin{frame}{Implementation Plan}
+\textbf{Simulation Decisions:}
+\begin{itemize}
+    \item Integrate Bandit with programmable registers of prefetchers \& SMT cores in ChampSim
+    \item Use performance counters to compute step rewards (IPC)
+    \item Control logic for sequential arm selection and updates
+\end{itemize}
+
+\textbf{Testing Environment:}
+\begin{itemize}
+    \item Step durations:
+    \begin{itemize}
+        \item Prefetching = 1,000 L2 demand accesses
+        \item SMT fetch PG = 128k cycles
+    \end{itemize}
+    \item Evaluate on SPEC17 workloads
+\end{itemize}
+\end{frame}
+
+\section{Conclusion and Next Steps}
+
+\begin{frame}{Conclusion and Next Steps}
+\textbf{Conclusion:}
+\begin{itemize}
+    \item We were able to do what all we proposed for this checkpoint in our proposal:- Went through both the RL based papers, understood role of RL and MAB in prefetching and got a basic idea on implementation of Bandit agents in ChampSim.
+\end{itemize}
+
+\textbf{Plan for the next checkpoint:}
+\begin{itemize}
+    \item Implement Bandit agents in ChampSim
+    \item Evaluate the above implementation on SPEC17 (and maybe other) benchmarks
+    \item Compare results with other RL based prefetchers (Pythia) and non-RL prefetchers (e.g., Bingo, MLOP)
+\end{itemize}
+\end{frame}
+
+\section{}
+\begin{frame}
+    \Huge{\centerline{\bf Thank You}}
+\end{frame}
+
+\end{document}

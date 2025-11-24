@@ -1,0 +1,415 @@
+\documentclass[Serif, 10pt, brown]{beamer}
+\usepackage{booktabs,xcolor}
+\usepackage{pifont}
+\newcommand*\CHECK{\ding{51}}
+\usepackage{array}
+\usepackage{subcaption}
+\newcolumntype{P}[1]{>{\centering\arraybackslash}p{#1}}
+
+\usepackage{setspace,mathtools,amssymb,multirow,array,amsmath,tikz}
+\usetikzlibrary{patterns,automata,positioning,decorations.pathreplacing,decorations}
+\usepackage{curves}
+\usepackage{caption}
+\usepackage{wasysym}
+\usepackage{epsfig,epstopdf,graphicx}
+
+\curvewarnfalse
+
+\newtheorem{proposition}{Proposition}
+\theoremstyle{example}
+\newtheorem{theoremh}{Theorem}
+\theoremstyle{plain}
+\renewcommand{\textfraction}{0.01}
+\renewcommand{\floatpagefraction}{0.99}
+\newcommand{\ul}{\underline}
+\newcounter{units}
+\setbeamercovered{dynamic}
+\logo{\includegraphics[width=0.5in,keepaspectratio]{images/iitb_logo.png}}
+
+\mode<presentation>{
+    \usetheme[right,currentsection,hideothersubsections]{UTD}
+    \useoutertheme{sidebar}
+    \useinnertheme[shadow]{rounded}
+    \usecolortheme{whale}
+    \usecolortheme{orchid}
+    \usefonttheme[onlymath]{serif}
+    \setbeamertemplate{footline}{\centerline{Slide \insertframenumber/\inserttotalframenumber}}
+}
+
+\usebeamercolor[fg]{author in sidebar}
+\title[{CS683 Project Checkpoint 1}]{\sc RL in Instruction and Data Prefetching}
+\author[\ul{Authors}]{{\textbf{Saksham Rathi, Kavya Gupta, Rishabh Raj Prakash}}}
+\institute[UTD]{\sc\small Team: Out of Order\\CS683 Project Checkpoint 1}
+\date[UCI]{Indian Institute of Technology Bombay \\ Autumn 2025-26}
+
+\begin{document}
+\frame{\titlepage}
+
+\begin{frame}{Contents}
+	\tableofcontents
+\end{frame}
+
+\section{Implementation Details}
+\begin{frame}{High-level overview}
+  \begin{itemize}
+    \item Two-layer view: (A) {\tt l2c\_prefetcher\_operate} orchestrates all L2 prefetchers, (B) {\tt invoke\_prefetcher} updates adaptive policy then calls sub-prefetchers (streamer, stride).
+    \item Prefetchers return a vector of addresses to prefetch (\texttt{pref\_addr}). Caller may filter which returned addresses are actually sent to hardware via \texttt{prefetch\_line()}.
+    \item The adaptive module runs a chosen "version" (Vanilla, UCB, e-Greedy, ...), which updates internal counters, modes, and configuration-selection logic.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}[fragile]{invoke\_prefetcher: responsibilities}
+  \begin{itemize}
+    \item Run a policy update depending on \texttt{version} (Vanilla, UCB, KL\_UCB, etc.).
+    \item Invoke two sub-prefetchers in sequence:
+      \begin{itemize}
+        \item \texttt{streamer}
+        \item \texttt{stride}
+      \end{itemize}
+    \item Optionally force next-line fetches, depending on \texttt{config}.
+    \item Update prediction statistics: \texttt{pred.streamer}, \texttt{pred.stride}, and \texttt{pred.total}.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}[fragile]{update\_prefetcher\_vanilla: intent}
+  \begin{itemize}
+    \item Implements an explore-exploit epoch-based controller:
+      \begin{itemize}
+        \item In \textbf{Exploit} mode it stays exploiting for a few epoch accesses then switches to Explore.
+        \item In \textbf{Explore} mode it cycles through configurations; after the last configuration it selects the winner and switches to Exploit.
+      \end{itemize}
+    \item Keeps timestamps and per-config cycle durations to measure which configuration performed best.
+    \item Updates \texttt{stats} counters for transitions and per-mode statistics.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}[fragile]{update\_prefetcher\_e\_greedy: implementation details}
+  \begin{itemize}
+    \item Maintains an \textbf{access counter} and waits for \texttt a few epoch accesses.
+    \item At epoch boundary:
+      \begin{itemize}
+        \item Computes \textbf{running IPC} from retired instructions and cycle stamps.
+        \item Appends reward.
+        \item Performs an $\epsilon$-greedy choice:
+          \begin{itemize}
+            \item With probability \texttt{exploration\_bonus}, pick a random configuration.
+            \item Otherwise choose \textbf{get\_winner\_config()}, i.e., best-performing config so far.
+          \end{itemize}
+        \item Calls \textbf{set\_params()} to activate new prefetcher settings.
+        \item Resets epoch counters and stores new timestamps.
+      \end{itemize}
+    \item End of function:
+      \begin{itemize}
+        \item Validates mode and config bounds.
+        \item Updates per-config run histogram.
+      \end{itemize}
+  \end{itemize}
+\end{frame}
+
+
+\begin{frame}[fragile]{update\_prefetcher\_avg\_rew: implementation details}
+  \begin{itemize}
+    \item Uses a \textbf{mode state machine}: \texttt{Exploit} or \texttt{Explore}.
+    \item \textbf{Exploit mode:}
+      \begin{itemize}
+        \item Stays in exploit for a few epoch accesses.
+        \item When epoch ends:
+          \begin{itemize}
+            \item Switches to \textbf{Explore}, loads \texttt{Config::Default}.
+            \item Updates timestamps and logs transition.
+          \end{itemize}
+      \end{itemize}
+    \item \textbf{Explore mode:}
+      \begin{itemize}
+        \item Evaluates current configuration for \texttt{power7\_explore\_epoch} accesses.
+        \item Computes and records \textbf{running IPC}.
+        \item Moves to next configuration:
+          \begin{itemize}
+            \item If last config explored:
+               Select best config using \textbf{get\_winner\_config\(\)}. Switch to \textbf{Exploit}.
+            \item Otherwise Remain in Explore. Increment configuration index.
+          \end{itemize}
+        \item Resets epoch counters and timestamps.
+      \end{itemize}
+    \item Final step: update histograms and validate invariants.
+  \end{itemize}
+\end{frame}
+
+
+
+\begin{frame}[fragile]{update\_prefetcher\_ucb: implementation details}
+  \begin{itemize}
+    \item Operates in fixed-length exploration epochs.
+    \item At epoch boundary:
+      \begin{itemize}
+        \item Computes \textbf{running IPC}.
+        \item Updates the \textbf{reward estimate}:
+          \[
+            \text{reward}[c] = 
+            \frac{\text{reward}[c] \cdot (n_c - 1) + \frac{\text{IPC}}{\text{IPC\_norm}}}
+                 {n_c}
+          \]
+        \item Increments selection count \texttt{num\_sel\_vec}.
+        \item Performs reward normalization after first full sweep, if enabled.
+        \item Selects new configuration using \textbf{UCB scoring} via \texttt{get\_winner\_config()}.
+        \item Applies \textbf{stable configuration} override if knob enabled.
+        \item Calls \textbf{set\_params()} and logs changes.
+      \end{itemize}
+    \item Resets epoch counters and stores timestamps.
+    \item Updates statistics:
+      \begin{itemize}
+        \item \texttt{exploit\_to\_explore} if config changed.
+        \item Per-config histogram.
+      \end{itemize}
+  \end{itemize}
+\end{frame}
+
+
+
+
+\begin{frame}[fragile]{update\_prefetcher\_d\_ucb: implementation details}
+  \begin{itemize}
+    \item Similar epoch structure as UCB but uses:
+      \begin{itemize}
+        \item \textbf{stale timestamps} and
+        \item \textbf{discounted selection counts}.
+      \end{itemize}
+    \item At the start of an epoch:
+      \begin{itemize}
+        \item Saves \texttt{stale\_cycle\_stamp} and \texttt{stale\_ret\_inst\_stamp}.
+      \end{itemize}
+    \item At epoch boundary:
+      \begin{itemize}
+        \item If update latency not satisfied:
+          \begin{itemize}
+            \item Defers update and only increments config histogram.
+            \item Returns early.
+          \end{itemize}
+        \item Otherwise recomputes \textbf{running IPC}.
+        \item Updates reward with discounted count:
+          \[
+            \text{reward}[c] =
+             \frac{ \text{reward}[c] \cdot (d_c - 1) + \frac{\text{IPC}}{\text{IPC\_norm}} }
+                  { d_c }
+          \]
+        \item Runs normalization after full sweep if enabled.
+        \item Computes next config via \textbf{get\_winner\_config()}.
+        \item Updates transition stats.
+      \end{itemize}
+    \item Resets counters and timestamps.
+    \item Updates per-config histogram.
+  \end{itemize}
+\end{frame}
+
+
+
+\begin{frame}[fragile]{update\_prefetcher\_kl\_ucb: implementation details}
+  \begin{itemize}
+    \item Similar structure to UCB, but uses the \textbf{KL-UCB} scoring rule during configuration selection.
+    \item Maintains an \textbf{access counter} and evaluates the current configuration for 
+          a few epoch accesses.
+    \item At epoch boundary:
+      \begin{itemize}
+        \item Computes \textbf{running IPC} from cycle and retired-instruction stamps.
+        \item Applies KL-UCB specific normalization:
+        \[
+            \text{running\_IPC} \leftarrow \frac{\text{running\_IPC}}{4}
+        \]
+        \item Updates the \textbf{reward estimate}:
+        \[
+          \text{reward}[c] = 
+          \frac{\text{reward}[c] \cdot (n_c - 1) + \text{running\_IPC}}
+               {n_c}
+        \]
+        \item Stores the old configuration and selects a new one using 
+              \textbf{get\_winner\_config()}, which internally uses KL-UCB scoring.
+        \item Resets epoch counters and updates timestamp baselines.
+      \end{itemize}
+    \item After update: Increments per-configuration histogram counter.
+  \end{itemize}
+\end{frame}
+
+
+
+\begin{frame}{Goal of \texttt{get\_winner\_config()}}
+\begin{itemize}
+    \item Select the \textbf{best prefetcher configuration} (arm) based on the selected multi-armed bandit algorithm.
+    \item Inputs:
+    \begin{itemize}
+        \item $reward\_vec[i]$ - average IPC reward for config $i$
+        \item $num\_sel\_vec[i]$ - number of times config $i$ was selected
+        \item $cycle\_stats[i]$ - total cycles spent under config $i$
+        \item $time\_steps$ - total arm pulls so far
+    \end{itemize}
+    \item Output: a configuration index $best\_cfg$
+\end{itemize}
+\end{frame}
+
+
+
+\begin{frame}{Vanilla Version}
+\textbf{Version::Vanilla}
+\begin{itemize}
+    \item No exploration or statistical learning.
+    \item Selects configuration with \textbf{minimum cycle count}.
+\end{itemize}
+
+\[
+best = \arg\min_{c} \big( cycle\_stats[c] \big)
+\]
+
+\begin{itemize}
+    \item Simple and deterministic
+    \item Does not adapt to dynamic phase changes
+\end{itemize}
+\end{frame}
+
+%------------------------------------------
+\begin{frame}{\texttt{e\_Greedy} and \texttt{Average\_Reward}}
+\textbf{Versions:} \texttt{e\_Greedy}, \texttt{Average\_Reward}
+
+\[
+best = \arg\max_{c} \Big( rab\_vec[c]->get\_average\_reward() \Big)
+\]
+
+\begin{itemize}
+    \item Both rely on \textbf{average IPC rewards}.
+    \item $\varepsilon$-greedy mixes greedy choice with random exploration.
+    \item Average-reward is fully greedy.
+\end{itemize}
+\end{frame}
+
+
+\begin{frame}{UCB (Upper Confidence Bound)}
+\textbf{Version::UCB}
+
+\[
+UCB[c] = reward\_vec[c] \;+\; \alpha \sqrt{\frac{\log(time\_steps)}{\max(num\_sel\_vec[c], \varepsilon)}}
+\]
+
+\[
+best = \arg\max_{c} UCB[c]
+\]
+
+\begin{itemize}
+    \item Balances exploration ($\log(t)$ term) and exploitation (reward).
+    \item Theoretical guarantees on regret.
+\end{itemize}
+\end{frame}
+
+%------------------------------------------
+\begin{frame}{KL-UCB}
+\textbf{Version::KL\_UCB}
+
+\begin{itemize}
+    \item Uses \textbf{Kullback–Leibler divergence} to compute tighter confidence bounds.
+\end{itemize}
+
+Early phase:
+\[
+time\_steps < K \;\Rightarrow\; \text{play each arm once}
+\]
+
+Main phase:
+\[
+best = \arg\max_{c} \; kl\_conf(time\_steps, reward\_vec[c], num\_sel\_vec[c])
+\]
+
+\begin{itemize}
+    \item Performs a binary search internally to find the KL-UCB upper bound.
+    \item Stronger and tighter than standard UCB.
+\end{itemize}
+\end{frame}
+
+%------------------------------------------
+\begin{frame}{Discounted UCB (D-UCB)}
+\textbf{Version::D\_UCB}
+
+\textbf{Motivation:} Prefetcher performance changes across program phases, so old reward samples must be discounted.
+
+\begin{block}{Discounted Counts}
+\[
+num\_d\_sel[c] \leftarrow 
+\begin{cases}
+1 + \gamma \cdot num\_d\_sel[c], & c = best \\
+\gamma \cdot num\_d\_sel[c], & c \neq best
+\end{cases}
+\]
+
+\[
+d\_time\_steps = \sum_c num\_d\_sel[c]
+\]
+\end{block}
+
+\begin{itemize}
+    \item Occasional \textbf{forced random round-robin exploration}.
+    \item Good for non-stationary or drifting workloads.
+\end{itemize}
+\end{frame}
+
+\section{Memory Usage Comparison}
+
+\begin{frame}{Why MAB is Lightweight and Pythia is Heavy}
+\begin{itemize}
+    \item \textbf{MAB Prefetcher}
+    \begin{itemize}
+        \item Stores only a few scalars per configuration:
+              reward, selection count, confidence.
+        \item Memory grows as \(\mathcal{O}(\text{\#configs})\) with very small constants.
+        \item No large tables, no per-address state, no heavy RL structures.
+        \item Typical memory: only \textbf{a few hundred bytes to a few KB}.
+    \end{itemize}
+
+    \vspace{0.2cm}
+
+    \item \textbf{Pythia Prefetcher}
+    \begin{itemize}
+        \item Allocates large dynamic data structures:
+              signature table (ST), pattern table (PT), action sets.
+        \item Per-state, per-action RL statistics + learning engine weights.
+        \item Memory grows as \(\mathcal{O}(\text{PT} + \text{ST} + \text{features})\).
+        \item These structures dominate memory: \textbf{tens of KB to MBs}.
+    \end{itemize}
+\end{itemize}
+\end{frame}
+
+\begin{frame}{Memory Difference in Our Experiments}
+\begin{itemize}
+    \item We used these values in config while running the code:
+    \begin{itemize}
+        \item MAB has \texttt{11} configurations.
+        \item Pythia uses:
+        \begin{itemize}
+            \item \texttt{scooby\_pt\_size = 256}
+            \item \texttt{scooby\_st\_size = 64}
+        \end{itemize}
+    \end{itemize}
+
+    \vspace{0.2cm}
+
+    \item \textbf{Estimated Memory}
+    \begin{itemize}
+        \item \textbf{MAB:} $\sim$100 B  
+              (tiny per-config scalars)
+        \item \textbf{Pythia:} $\sim$50 KB  
+              (ST + PT + RL weights)
+              \begin{itemize}
+                \item PT = 256 entries $\times$ $\sim$64B $\approx$ 16 KB
+                \item ST = 64 entries $\times$ $\sim$128B $\approx$ 8 KB
+                \item RL state/action/Q-values $\approx$ a few KB
+                \item Learning engine weights $\approx$ tens of KB
+              \end{itemize}
+    \end{itemize}
+
+    \vspace{0.2cm}
+
+    \item \textbf{\(\Rightarrow\) Pythia uses roughly \textbf{500× more memory} than MAB.}
+\end{itemize}
+\end{frame}
+
+\section{}
+\begin{frame}
+    \Huge{\centerline{\bf Thank You}}
+\end{frame}
+
+\end{document}

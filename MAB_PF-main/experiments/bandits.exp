@@ -1,0 +1,19 @@
+##############################################################
+##
+## This file contains all the experiments required
+## to reproduce single-core performance results of Pythia.
+##
+## Please follow the README to know how to use this file.
+## 
+## Owner: Rahul Bera (write2bera@gmail.com)
+##
+###############################################################
+
+
+# configurations
+BASE = --warmup_instructions=100000000 --simulation_instructions=500000000
+POWER7_VANILLA = --l2c_prefetcher_types=power7_opt --config=$(PYTHIA_HOME)/config/power7_vanilla.ini
+
+# experiments
+power7_opt              $(BASE) $(POWER7_VANILLA)
+
