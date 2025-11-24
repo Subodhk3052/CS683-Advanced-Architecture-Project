@@ -1,4 +1,4 @@
-This is pdfTeX, Version 3.141592653-2.6-1.40.27 (TeX Live 2025/Homebrew) (preloaded format=pdflatex 2025.3.15)  24 NOV 2025 16:49
+This is pdfTeX, Version 3.141592653-2.6-1.40.27 (TeX Live 2025/Homebrew) (preloaded format=pdflatex 2025.3.15)  24 NOV 2025 16:51
 entering extended mode
  restricted \write18 enabled.
  file:line:error style messages enabled.
@@ -1244,7 +1244,7 @@ File: images/iitb_logo.png Graphic file (type png)
 <use images/iitb_logo.png>
 Package pdftex.def Info: images/iitb_logo.png  used on input line 431.
 (pdftex.def)             Requested size: 36.135pt x 35.2301pt.
-<img3.jpeg, id=708, 1603.9925pt x 969.6225pt>
+<img3.jpeg, id=709, 1603.9925pt x 969.6225pt>
 File: img3.jpeg Graphic file (type jpg)
 <use img3.jpeg>
 Package pdftex.def Info: img3.jpeg  used on input line 431.
@@ -1260,41 +1260,54 @@ Package pdftex.def Info: images/iitb_logo.png  used on input line 431.
  <./img3.jpeg>]
 File: images/iitb_logo.png Graphic file (type png)
 <use images/iitb_logo.png>
-Package pdftex.def Info: images/iitb_logo.png  used on input line 442.
+Package pdftex.def Info: images/iitb_logo.png  used on input line 443.
 (pdftex.def)             Requested size: 36.135pt x 35.2301pt.
 
 
 File: images/iitb_logo.png Graphic file (type png)
 <use images/iitb_logo.png>
-Package pdftex.def Info: images/iitb_logo.png  used on input line 442.
+Package pdftex.def Info: images/iitb_logo.png  used on input line 443.
 (pdftex.def)             Requested size: 36.135pt x 35.2301pt.
 [22
 
 ]
 File: images/iitb_logo.png Graphic file (type png)
 <use images/iitb_logo.png>
-Package pdftex.def Info: images/iitb_logo.png  used on input line 448.
+Package pdftex.def Info: images/iitb_logo.png  used on input line 454.
 (pdftex.def)             Requested size: 36.135pt x 35.2301pt.
 
 
 File: images/iitb_logo.png Graphic file (type png)
 <use images/iitb_logo.png>
-Package pdftex.def Info: images/iitb_logo.png  used on input line 448.
+Package pdftex.def Info: images/iitb_logo.png  used on input line 454.
 (pdftex.def)             Requested size: 36.135pt x 35.2301pt.
 [23
 
 ]
 File: images/iitb_logo.png Graphic file (type png)
 <use images/iitb_logo.png>
-Package pdftex.def Info: images/iitb_logo.png  used on input line 453.
+Package pdftex.def Info: images/iitb_logo.png  used on input line 460.
 (pdftex.def)             Requested size: 36.135pt x 35.2301pt.
 
 
 File: images/iitb_logo.png Graphic file (type png)
 <use images/iitb_logo.png>
-Package pdftex.def Info: images/iitb_logo.png  used on input line 453.
+Package pdftex.def Info: images/iitb_logo.png  used on input line 460.
 (pdftex.def)             Requested size: 36.135pt x 35.2301pt.
 [24
+
+]
+File: images/iitb_logo.png Graphic file (type png)
+<use images/iitb_logo.png>
+Package pdftex.def Info: images/iitb_logo.png  used on input line 465.
+(pdftex.def)             Requested size: 36.135pt x 35.2301pt.
+
+
+File: images/iitb_logo.png Graphic file (type png)
+<use images/iitb_logo.png>
+Package pdftex.def Info: images/iitb_logo.png  used on input line 465.
+(pdftex.def)             Requested size: 36.135pt x 35.2301pt.
+[25
 
 ]
 \tf@nav=\write6
@@ -1315,18 +1328,18 @@ Package rerunfilecheck Info: File `final.out' has not changed.
 (rerunfilecheck)             Checksum: C04020120B7406E88B31F3BD95505AC9;541.
  ) 
 Here is how much of TeX's memory you used:
- 29264 strings out of 473190
- 607048 string characters out of 5704335
+ 29271 strings out of 473190
+ 607124 string characters out of 5704335
  962480 words of memory out of 5000000
- 51828 multiletter control sequences out of 15000+600000
- 573000 words of font info for 91 fonts, out of 8000000 for 9000
+ 51832 multiletter control sequences out of 15000+600000
+ 573341 words of font info for 92 fonts, out of 8000000 for 9000
  1141 hyphenation exceptions out of 8191
  128i,20n,123p,511b,696s stack positions out of 10000i,1000n,20000p,200000b,200000s
-</opt/homebrew/Cellar/texlive/20250308_1/share/texmf-dist/fonts/type1/public/amsfonts/cm/cmcsc10.pfb></opt/homebrew/Cellar/texlive/20250308_1/share/texmf-dist/fonts/type1/public/amsfonts/cm/cmex10.pfb></opt/homebrew/Cellar/texlive/20250308_1/share/texmf-dist/fonts/type1/public/amsfonts/cm/cmmi10.pfb></opt/homebrew/Cellar/texlive/20250308_1/share/texmf-dist/fonts/type1/public/amsfonts/cm/cmmi6.pfb></opt/homebrew/Cellar/texlive/20250308_1/share/texmf-dist/fonts/type1/public/amsfonts/cm/cmmi7.pfb></opt/homebrew/Cellar/texlive/20250308_1/share/texmf-dist/fonts/type1/public/amsfonts/cm/cmmi9.pfb></opt/homebrew/Cellar/texlive/20250308_1/share/texmf-dist/fonts/type1/public/amsfonts/cm/cmr10.pfb></opt/homebrew/Cellar/texlive/20250308_1/share/texmf-dist/fonts/type1/public/amsfonts/cm/cmr9.pfb></opt/homebrew/Cellar/texlive/20250308_1/share/texmf-dist/fonts/type1/public/amsfonts/cm/cmss10.pfb></opt/homebrew/Cellar/texlive/20250308_1/share/texmf-dist/fonts/type1/public/amsfonts/cm/cmss12.pfb></opt/homebrew/Cellar/texlive/20250308_1/share/texmf-dist/fonts/type1/public/amsfonts/cm/cmss8.pfb></opt/homebrew/Cellar/texlive/20250308_1/share/texmf-dist/fonts/type1/public/amsfonts/cm/cmss9.pfb></opt/homebrew/Cellar/texlive/20250308_1/share/texmf-dist/fonts/type1/public/amsfonts/cm/cmssbx10.pfb></opt/homebrew/Cellar/texlive/20250308_1/share/texmf-dist/fonts/type1/public/amsfonts/cm/cmsy10.pfb></opt/homebrew/Cellar/texlive/20250308_1/share/texmf-dist/fonts/type1/public/amsfonts/cm/cmsy8.pfb></opt/homebrew/Cellar/texlive/20250308_1/share/texmf-dist/fonts/type1/public/amsfonts/cm/cmsy9.pfb></opt/homebrew/Cellar/texlive/20250308_1/share/texmf-dist/fonts/type1/public/amsfonts/cm/cmtt10.pfb></opt/homebrew/Cellar/texlive/20250308_1/share/texmf-dist/fonts/type1/public/amsfonts/cm/cmtt12.pfb></opt/homebrew/Cellar/texlive/20250308_1/share/texmf-dist/fonts/type1/public/amsfonts/cm/cmtt8.pfb></opt/homebrew/Cellar/texlive/20250308_1/share/texmf-dist/fonts/type1/public/amsfonts/cm/cmtt9.pfb></opt/homebrew/Cellar/texlive/20250308_1/share/texmf-dist/fonts/type1/public/cm-super/sfsx1000.pfb>
-Output written on final.pdf (24 pages, 822498 bytes).
+</opt/homebrew/Cellar/texlive/20250308_1/share/texmf-dist/fonts/type1/public/amsfonts/cm/cmcsc10.pfb></opt/homebrew/Cellar/texlive/20250308_1/share/texmf-dist/fonts/type1/public/amsfonts/cm/cmex10.pfb></opt/homebrew/Cellar/texlive/20250308_1/share/texmf-dist/fonts/type1/public/amsfonts/cm/cmmi10.pfb></opt/homebrew/Cellar/texlive/20250308_1/share/texmf-dist/fonts/type1/public/amsfonts/cm/cmmi6.pfb></opt/homebrew/Cellar/texlive/20250308_1/share/texmf-dist/fonts/type1/public/amsfonts/cm/cmmi7.pfb></opt/homebrew/Cellar/texlive/20250308_1/share/texmf-dist/fonts/type1/public/amsfonts/cm/cmmi9.pfb></opt/homebrew/Cellar/texlive/20250308_1/share/texmf-dist/fonts/type1/public/amsfonts/cm/cmr10.pfb></opt/homebrew/Cellar/texlive/20250308_1/share/texmf-dist/fonts/type1/public/amsfonts/cm/cmr9.pfb></opt/homebrew/Cellar/texlive/20250308_1/share/texmf-dist/fonts/type1/public/amsfonts/cm/cmss10.pfb></opt/homebrew/Cellar/texlive/20250308_1/share/texmf-dist/fonts/type1/public/amsfonts/cm/cmss12.pfb></opt/homebrew/Cellar/texlive/20250308_1/share/texmf-dist/fonts/type1/public/amsfonts/cm/cmss8.pfb></opt/homebrew/Cellar/texlive/20250308_1/share/texmf-dist/fonts/type1/public/amsfonts/cm/cmss9.pfb></opt/homebrew/Cellar/texlive/20250308_1/share/texmf-dist/fonts/type1/public/amsfonts/cm/cmssbx10.pfb></opt/homebrew/Cellar/texlive/20250308_1/share/texmf-dist/fonts/type1/public/amsfonts/cm/cmsy10.pfb></opt/homebrew/Cellar/texlive/20250308_1/share/texmf-dist/fonts/type1/public/amsfonts/cm/cmsy8.pfb></opt/homebrew/Cellar/texlive/20250308_1/share/texmf-dist/fonts/type1/public/amsfonts/cm/cmsy9.pfb></opt/homebrew/Cellar/texlive/20250308_1/share/texmf-dist/fonts/type1/public/amsfonts/cm/cmtt10.pfb></opt/homebrew/Cellar/texlive/20250308_1/share/texmf-dist/fonts/type1/public/amsfonts/cm/cmtt12.pfb></opt/homebrew/Cellar/texlive/20250308_1/share/texmf-dist/fonts/type1/public/amsfonts/cm/cmtt8.pfb></opt/homebrew/Cellar/texlive/20250308_1/share/texmf-dist/fonts/type1/public/amsfonts/cm/cmtt9.pfb></opt/homebrew/Cellar/texlive/20250308_1/share/texmf-dist/fonts/type1/public/cm-super/sfss1000.pfb></opt/homebrew/Cellar/texlive/20250308_1/share/texmf-dist/fonts/type1/public/cm-super/sfsx1000.pfb>
+Output written on final.pdf (25 pages, 827576 bytes).
 PDF statistics:
- 932 PDF objects out of 1000 (max. 8388607)
- 828 compressed objects within 9 object streams
- 54 named destinations out of 1000 (max. 500000)
+ 969 PDF objects out of 1000 (max. 8388607)
+ 862 compressed objects within 9 object streams
+ 56 named destinations out of 1000 (max. 500000)
  199 words of extra memory for PDF output out of 10000 (max. 10000000)
 
