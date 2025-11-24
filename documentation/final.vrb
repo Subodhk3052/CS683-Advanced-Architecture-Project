@@ -1,0 +1,24 @@
+\frametitle{update\_prefetcher\_kl\_ucb: implementation details}
+\begin{itemize}
+    \item Similar structure to UCB, but uses the \textbf{KL-UCB} scoring rule during configuration selection.
+    \item Maintains an \textbf{access counter} and evaluates the current configuration for
+          a few epoch accesses.
+    \item At epoch boundary:
+      \begin{itemize}
+        \item Computes \textbf{running IPC} from cycle and retired-instruction stamps.
+        \item Applies KL-UCB specific normalization:
+        \[
+            \text{running\_IPC} \leftarrow \frac{\text{running\_IPC}}{4}
+        \]
+        \item Updates the \textbf{reward estimate}:
+        \[
+          \text{reward}[c] =
+          \frac{\text{reward}[c] \cdot (n_c - 1) + \text{running\_IPC}}
+               {n_c}
+        \]
+        \item Stores the old configuration and selects a new one using
+              \textbf{get\_winner\_config()}, which internally uses KL-UCB scoring.
+        \item Resets epoch counters and updates timestamp baselines.
+      \end{itemize}
+    \item After update: Increments per-configuration histogram counter.
+  \end{itemize}
